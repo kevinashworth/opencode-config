@@ -222,9 +222,7 @@ def cmd_apply(args: argparse.Namespace) -> int:
 
 MARKERS: dict[str, tuple[str, ...]] = {
     ".py": ("#", '"""', "'''"),
-    ".ts": ("//", "/*", "*"),
-    ".js": ("//", "/*", "*"),
-    ".mjs": ("//", "/*", "*"),
+    **dict.fromkeys((".js", ".jsx", ".mjs", ".cjs", ".ts", ".tsx", ".mts", ".cts"), ("//", "/*", "*")),
     ".html": ("{#", "<!--", "{% comment %}"),
     ".css": ("/*", "*"),
     ".scss": ("/*", "*"),
