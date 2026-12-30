@@ -32,8 +32,9 @@ With no paths, it reviews staged prose first, falling back to unstaged
 tracked changes only when nothing is staged. Paths select whole tracked
 files, grouped by ten. For optional sweep exclusions, copy
 [`copy-edit.example.toml`](skills/copy-edit/copy-edit.example.toml) to
-`.claude/copy-edit.toml` in the target repo. Naming a skipped path explicitly
-includes it.
+`.copy-edit/config.toml` in the target repo. Move any existing skip list
+to this path. You can commit it to share exclusions with the team.
+Naming a skipped path explicitly includes it.
 
 JavaScript and TypeScript reviews cover `.js`, `.jsx`, `.mjs`, `.cjs`,
 `.ts`, `.tsx`, `.mts` and `.cts`. The [language-specific guidance](skills/copy-edit/javascript-typescript.md)
@@ -43,8 +44,9 @@ These checks rely on the reviewer; the Python helper matches text.
 Review-only writes local findings but leaves source files and the index
 alone. Normal runs apply approved prose edits to the **working tree**.
 Files with both staged and unstaged edits are reviewed but skipped for
-application. Inspect `git diff` before staging. `.copy-edit/` ignores
-itself and holds `findings.txt` and the application log `runs.log`.
+application. Inspect `git diff` before staging. The helper creates or
+upgrades `.copy-edit/.gitignore` to ignore everything except `config.toml`,
+including `findings.txt` and `runs.log`. It preserves custom ignore rules.
 
 Requires OpenCode V2, Git and Python 3 (3.11+ for TOML; tested on 3.15.3).
 OpenCode allows external-directory access to the global `copy-edit/` skill

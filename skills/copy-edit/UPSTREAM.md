@@ -4,13 +4,15 @@ Imported 2026-12-29 from [focusconsulting/copy-edit-skill](https://github.com/fo
 commit [`3a3c16b7ff74200cc187c53add20fc40e134d658`](https://github.com/focusconsulting/copy-edit-skill/tree/3a3c16b7ff74200cc187c53add20fc40e134d658)
 (2026-10-20). [MIT](LICENSE), copyright 2026 Focus Consulting.
 
-`LICENSE` comes from the repository root. `standard.md`,
-`test_copyedit.py` and `copy-edit.example.toml` come unchanged from
-`skills/copy-edit/`. The helper retains its optional `.claude/copy-edit.toml`
-path for compatibility. No plugin installation or network access is required.
+`LICENSE` comes from the repository root and `standard.md` from
+`skills/copy-edit/`. Both are unchanged. No plugin installation or network
+access is required.
 
 ## Local adaptations
 
+- `copyedit.py`, `test_copyedit.py` and `copy-edit.example.toml`: use
+  `.copy-edit/config.toml` for optional sweep exclusions. The helper
+  upgrades the original generated ignore rules to allow tracking this file.
 - `copyedit.py`: extend the JavaScript/TypeScript marker table to `.jsx`,
   `.tsx`, `.cjs`, `.mts` and `.cts`. Keep the diff table in `SKILL.md`
   in sync. `test_javascript_typescript.py` supplements the upstream tests.
@@ -25,15 +27,15 @@ path for compatibility. No plugin installation or network access is required.
 - `../../agents/copy-editor.md`: V2 subagent permissions limited to read,
   grep and glob, inherited model, original report grammar.
 - `../../opencode.json`: allow the skill by ID after the default deny.
-  Claude plugin manifests are omitted.
+  Upstream plugin manifests are omitted.
 
 ## Updating
 
 1. Clone upstream separately. Record the candidate SHA and date with
    `git log -1 --format='%H %cI'`. Review the diff from the pin above,
    including licensing, scripts and tests, before executing anything.
-2. Copy the four unchanged files from their paths above. Merge changes to
-   `skills/copy-edit/copyedit.py` with the local marker table. Port workflow and
+2. Copy the two unchanged files from their paths above. Merge helper, test
+   and example changes, preserving the config path and marker table. Port workflow and
    agent changes manually, retaining the local adaptations. Check that the
    report grammar still agrees with the parser.
 3. From this config repository run `python3 -m pytest skills/copy-edit`

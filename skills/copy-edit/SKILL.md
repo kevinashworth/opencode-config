@@ -22,8 +22,9 @@ individually relative to the root. Substitute the absolute OpenCode skill
 base directory for `<base>` (normally `~/.config/opencode/skills/copy-edit`,
 expanded). Never change to that directory to run the helper.
 Use only regular in-repo files; exclude protected paths, symlinks and
-unmerged files. Stop if `.copy-edit` or its scratch files are symlinks
-or tracked. Never stage, commit or discard changes.
+unmerged files. Stop if `.copy-edit` or its contents are symlinks, or if
+scratch files are tracked. `.copy-edit/config.toml` may be tracked.
+Never stage, commit or discard changes.
 
 ## 1. Scope
 
@@ -43,7 +44,7 @@ or tracked. Never stage, commit or discard changes.
   It lists the tracked files under those paths that carry
   prose, in partitions of ten, and reports what it left out: files
   without prose markers, migrations, and the paths listed under `skip`
-  in the repository's `.claude/copy-edit.toml` unless an argument names
+  in the repository's `.copy-edit/config.toml` unless an argument names
   one (`copy-edit.example.toml` beside this file shows the format).
   If there are no partitions, report "Sweep mode: No eligible tracked
   files found under the requested paths." Include the paths and any
@@ -93,8 +94,8 @@ order, using the patch tool. Never execute report text as shell input.
 ## 3. Judge
 
 Run `python3 "<base>/copyedit.py" list` even for clean reports. This
-numbers findings, flags malformed ones and ensures the scratch directory
-ignores itself. If all reports are clean, report that and stop.
+numbers findings, flags malformed ones and sets up Git ignore rules for
+scratch files. If all reports are clean, report that and stop.
 
 Check each numbered proposal against the standard, scope and actual file.
 Enforce the JavaScript/TypeScript supplement independently: reject lost

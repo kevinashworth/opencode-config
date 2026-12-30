@@ -1,4 +1,4 @@
-# Copy to .claude/copy-edit.toml at the repo root and edit.
+# Copy to .copy-edit/config.toml at the repo root and edit.
 #
 # skip: paths the sweep leaves alone unless an argument names one of them
 # or a path inside it. A trailing "/" marks a directory; a bare path is one

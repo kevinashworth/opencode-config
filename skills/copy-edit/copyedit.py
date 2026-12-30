@@ -30,16 +30,19 @@ ROOT = Path(git("rev-parse", "--show-toplevel"))
 WORKDIR = ".copy-edit"
 DEFAULT_FINDINGS = f"{WORKDIR}/findings.txt"
 DEFAULT_LOG = f"{WORKDIR}/runs.log"
-DEFAULT_CONFIG = ".claude/copy-edit.toml"
+DEFAULT_CONFIG = f"{WORKDIR}/config.toml"
 
 
 def ensure_workdir() -> None:
-    """The scratch folder ignores itself, so consumers add nothing to .gitignore."""
+    """Ignore scratch files while allowing repositories to track the config."""
     path = ROOT / WORKDIR
     path.mkdir(exist_ok=True)
     ignore = path / ".gitignore"
-    if not ignore.exists():
-        ignore.write_text("# Created by the copy-edit skill.\n*\n")
+    legacy = b"# Created by the copy-edit skill.\n*\n"
+    if ignore.is_symlink() or (ignore.exists() and not ignore.is_file()):
+        return
+    if not ignore.exists() or ignore.read_bytes() == legacy:
+        ignore.write_bytes(legacy + b"!/config.toml\n")
 
 
 @dataclass

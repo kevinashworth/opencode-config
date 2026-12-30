@@ -1,6 +1,6 @@
 """Black-box tests for copyedit.py, each in a throwaway git repo.
 
-Run with `uvx pytest skills/copy-edit` from the plugin root.
+Run with `python3 -m pytest skills/copy-edit` from the config repository root.
 """
 
 from __future__ import annotations
@@ -181,10 +181,33 @@ def test_default_paths_live_in_a_self_ignoring_folder(repo: Path) -> None:
     work.mkdir()
     (work / "findings.txt").write_text(finding(1, "app/mod.py", '    """Return x plus one."""'))
     assert "applied=1" in sh(repo, "apply").stdout
-    assert (work / ".gitignore").read_text().endswith("*\n")
     assert (work / "runs.log").read_text().count("\n") == 1
     status = subprocess.run(["git", "status", "--porcelain"], cwd=repo, capture_output=True, text=True).stdout
     assert status.strip() == "M app/mod.py"
+
+
+@pytest.mark.parametrize("upgrade", [False, True])
+def test_only_config_is_visible_to_git(repo: Path, upgrade: bool) -> None:
+    work = repo / ".copy-edit"
+    work.mkdir()
+    if upgrade:
+        (work / ".gitignore").write_text("# Created by the copy-edit skill.\n*\n")
+    (work / "config.toml").write_text("skip = []\n")
+    (work / "findings.txt").touch()
+    (work / "runs.log").touch()
+    sh(repo, "partition", ".")
+    visible = subprocess.check_output(
+        ["git", "ls-files", "--others", "--exclude-standard", ".copy-edit"], cwd=repo, text=True
+    )
+    assert visible.splitlines() == [".copy-edit/config.toml"]
+
+
+def test_custom_ignore_rules_are_preserved(repo: Path) -> None:
+    ignore = repo / ".copy-edit/.gitignore"
+    ignore.parent.mkdir()
+    ignore.write_text("*\n!notes.md\n")
+    sh(repo, "partition", ".")
+    assert ignore.read_text() == "*\n!notes.md\n"
 
 
 def test_apply_logs_one_line_per_run_unless_told_not_to(repo: Path) -> None:
@@ -228,7 +251,7 @@ def test_partition_applies_the_marker_table(repo: Path) -> None:
         "justfile",
     ]
     assert "skipped 4 files without prose markers" in out
-    assert "note: no skip list at .claude/copy-edit.toml" in out
+    assert "note: no skip list at .copy-edit/config.toml" in out
 
 
 def test_partition_chunks_by_max_files(repo: Path) -> None:
@@ -243,7 +266,7 @@ def test_partition_skip_list_yields_only_to_a_named_path(repo: Path) -> None:
     commit(
         repo,
         {
-            ".claude/copy-edit.toml": 'skip = ["infra/", "design/", "app/owned.py"]\n',
+            ".copy-edit/config.toml": 'skip = ["infra/", "design/", "app/owned.py"]\n',
             "infra/a.tf": "# why\n",
             "infra/sub/b.tf": "# why\n",
             "design/d.md": "d",
@@ -273,10 +296,10 @@ def test_partition_config_errors_and_config_flag(repo: Path) -> None:
     assert sh(repo, "partition", ".", "--config", "other.toml").stdout.rstrip().endswith(
         "0 partitions, 0 files"
     )
-    (repo / ".claude").mkdir()
-    (repo / ".claude/copy-edit.toml").write_text('skip = "a.md"\n')
+    config = repo / ".copy-edit/config.toml"
+    config.write_text('skip = "a.md"\n')
     bad = sh(repo, "partition", ".", check=False)
     assert bad.returncode == 1 and "skip must be a list of non-empty paths" in bad.stderr
-    (repo / ".claude/copy-edit.toml").write_text("skip = [\n")
+    config.write_text("skip = [\n")
     broken = sh(repo, "partition", ".", check=False)
-    assert broken.returncode == 1 and "error: .claude/copy-edit.toml:" in broken.stderr
+    assert broken.returncode == 1 and "error: .copy-edit/config.toml:" in broken.stderr
