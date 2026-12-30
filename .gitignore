@@ -12,3 +12,8 @@ plugins/nono-sandbox.ts
 
 # Resumé commands are local-only (not published)
 commands/resume*
+
+# Python caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
